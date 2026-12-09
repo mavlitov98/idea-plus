@@ -21,67 +21,157 @@
      горизонтальные фото хорошего качества; без пометок берутся первые 5).
      large: большая версия первого фото (~2800 px по ширине) для слайдшоу на больших и Retina-экранах,
      называйте её <имя>-large.jpg; основное фото при этом должно быть ~1800 px.
-     focus: какую часть фото держать в кадре, когда он обрезается (в hero на телефоне),
+     heroPhoto: какое фото работы показать в слайдшоу на компьютере (по умолчанию первое),
+     лучше горизонтальное; heroMobile: отдельное фото для телефона, лучше вертикальное.
+     Мебель должна быть в верхней половине кадра: нижнюю занимают заголовок и кнопки.
+     focus / focusMobile: какую часть фото держать в кадре, когда он обрезается,
      в формате CSS object-position, например '20% 50%' = ближе к левому краю.
      Поля: title и category обязательны; alt = описание фото для незрячих и поиска;
      note = необязательная подпись под названием.
      Категории фильтров собираются из поля category сами, пишите их одинаково. ---- */
   const WORKS = [
     {
-      id: 'vanity-green',
-      title: 'Тумба и пеналы в ванную',
-      category: 'Мебель для ванной',
-      photos: ['temp/photo_1_2026-09-06_21-29-52.jpg'],
-      alt: 'Ванная комната: высокие пеналы и тумба с зелёными матовыми фасадами, рейчатая панель из шпона над раковиной',
-      note: 'Матовые фасады, рейчатая панель из шпона и скрытые ручки-профили.',
+      id: 'kitchen-greige',
+      hero: true,
+      focus: '62% 50%',
+      title: 'Кухня-гостиная в светлых тонах',
+      category: 'Кухни',
+      photos: ['kitchen-greige/01.jpg', 'kitchen-greige/02.jpg', 'kitchen-greige/03.jpg', 'kitchen-greige/04.jpg', 'kitchen-greige/05.jpg'],
+      alt: 'Светлая кухня без ручек: фасады цвета грейж, фартук под мрамор, встроенная техника и чёрный холодильник, рядом обеденная зона',
+      note: 'Фасады без ручек, фартук под мрамор и колонна со встроенной техникой.',
     },
     {
-      id: 'hallway-blue',
-      title: 'Прихожая с гардеробной',
-      category: 'Гардеробные',
-      photos: ['temp/photo_2_2026-09-06_21-29-52.jpg'],
-      alt: 'Прихожая со встроенным синим шкафом от пола до потолка и мягкой скамьёй с крючками',
-      note: 'Шкаф от пола до потолка, мягкие панели с крючками и скамья для обуви в одной системе.',
-    },
-    {
-      id: 'bedroom-arch',
-      title: 'Спальня с нишей-аркой',
+      id: 'bedroom-dressing',
+      title: 'Спальня с гардеробом и туалетным столиком',
       category: 'Спальни',
-      photos: ['temp/photo_3_2026-09-06_21-29-52.jpg'],
-      alt: 'Спальня с арочной нишей, встроенным синим шкафом и подвесными прикроватными тумбами',
-      note: 'Встроенный шкаф в тон стен, арочная ниша и подвесные тумбы вместо привычных ножек.',
+      photos: ['bedroom-dressing/01.jpg', 'bedroom-dressing/02.jpg', 'bedroom-dressing/03.jpg'],
+      alt: 'Спальня: белый шкаф до потолка, открытые полки из дерева и туалетный столик с зеркалом',
+      note: 'Шкаф до потолка, открытые полки и туалетный столик в одной стене.',
+    },
+    {
+      id: 'living-tv-desk',
+      hero: true,
+      title: 'Гостиная с ТВ-зоной и рабочим местом',
+      category: 'Гостиные',
+      photos: ['living-tv-desk/01.jpg', 'living-tv-desk/02.jpg', 'living-tv-desk/03.jpg'],
+      alt: 'Гостиная: подвесная тумба под телевизор, панель из дерева, консоль-стол и стеллаж с подсветкой',
+      note: 'Подвесная тумба, консоль-стол вдоль стены и стеллаж с подсветкой.',
+    },
+    {
+      id: 'kids-attic-house',
+      hero: true,
+      focusMobile: '30% 50%',
+      title: 'Мансардная детская с нишей-домиком',
+      category: 'Детские',
+      photos: ['kids-attic-house/01.jpg', 'kids-attic-house/02.jpg', 'kids-attic-house/03.jpg', 'kids-attic-house/04.jpg'],
+      alt: 'Детская в мансарде: шкафы под скатом крыши, бирюзовая ниша в форме домика и открытые полки',
+      note: 'Шкафы повторяют скат крыши, в центре ниша-домик с ящиками внизу.',
+    },
+    {
+      id: 'hallway-teal',
+      title: 'Прихожая цвета морской волны',
+      category: 'Прихожие',
+      photos: ['hallway-teal/01.jpg', 'hallway-teal/02.jpg', 'hallway-teal/03.jpg', 'hallway-teal/04.jpg'],
+      alt: 'Прихожая: шкаф с филёнчатыми фасадами цвета морской волны, открытая ниша с крючками и скамья',
+      note: 'Шкаф до потолка, открытая вешалка с полками и скамья из дерева.',
+    },
+    {
+      id: 'living-media-wall',
+      hero: true,
+      heroMobile: 'living-media-wall/03.jpg',
+      title: 'Медиастена со шпоном',
+      category: 'Гостиные',
+      photos: ['living-media-wall/01.jpg', 'living-media-wall/02.jpg', 'living-media-wall/03.jpg'],
+      alt: 'Медиастена: тёмная реечная панель с подсветкой, шкафы под шпон с золотыми вставками и низкая тумба',
+      note: 'Реечная панель с подсветкой и фасады из шпона с латунными вставками.',
+    },
+    {
+      id: 'kids-pink-waves',
+      title: 'Детская с фасадами-волнами',
+      category: 'Детские',
+      photos: ['kids-pink-waves/01.jpg', 'kids-pink-waves/02.jpg'],
+      alt: 'Детская: белый шкаф с золотыми ручками и письменный стол с розовыми фасадами в форме волн',
+      note: 'Шкаф до потолка и стол с розовыми фасадами-волнами.',
+    },
+    {
+      id: 'room-two-desks',
+      hero: true,
+      heroMobile: 'room-two-desks/04.jpg',
+      title: 'Шкафы, стеллажи и два рабочих места',
+      category: 'Шкафы',
+      photos: ['room-two-desks/01.jpg', 'room-two-desks/02.jpg', 'room-two-desks/03.jpg', 'room-two-desks/04.jpg'],
+      alt: 'Комната с двумя одинаковыми рабочими зонами: столы, серо-голубые навесные шкафы, стеллажи и шкафы по краям',
+      note: 'Два рабочих места, шкафы и стеллажи симметрично по обе стороны.',
+    },
+    {
+      id: 'living-tv-wall',
+      title: 'ТВ-стена с подсветкой',
+      category: 'Гостиные',
+      photos: ['living-tv-wall/01.jpg', 'living-tv-wall/02.jpg', 'living-tv-wall/03.jpg'],
+      alt: 'Гостиная: белые шкафы во всю стену, ниша под телевизор, чёрные стеллажи и панели с подсветкой',
+      note: 'Шкафы во всю стену, ниша под телевизор и световые панели.',
+    },
+    {
+      id: 'kitchen-loft',
+      title: 'Кухня в стиле лофт',
+      category: 'Кухни',
+      photos: ['kitchen-loft/01.jpg'],
+      alt: 'Угловая кухня: фасады под дерево, тёмная стена под камень, открытые полки и винный шкаф',
+      note: 'Фасады под дерево, открытые полки и винная секция.',
+    },
+    {
+      id: 'kids-loft-bed',
+      title: 'Детская с кроватью-чердаком',
+      category: 'Детские',
+      photos: ['kids-loft-bed/01.jpg', 'kids-loft-bed/02.jpg', 'kids-loft-bed/03.jpg'],
+      alt: 'Детская: кровать-чердак с мягкими розовыми панелями, лестница с ящиками и рабочее место внизу',
+      note: 'Кровать на втором ярусе, лестница-комод и место для занятий под ней.',
+    },
+    {
+      id: 'kitchen-blue',
+      title: 'Синяя кухня с филёнчатыми фасадами',
+      category: 'Кухни',
+      photos: ['kitchen-blue/01.jpg', 'kitchen-blue/02.jpg'],
+      alt: 'Угловая кухня с синими филёнчатыми фасадами, витринами со стеклом и светлой столешницей',
+    },
+    {
+      id: 'living-display-grey',
+      title: 'Графитовая витрина с дровником',
+      category: 'Гостиные',
+      photos: ['living-display-grey/01.jpg', 'living-display-grey/02.jpg'],
+      alt: 'Графитовый шкаф-витрина со стеклянными дверцами и нишей для дров',
+    },
+    {
+      id: 'wardrobe-desk-grey',
+      title: 'Шкаф во всю стену и рабочее место',
+      category: 'Шкафы',
+      photos: ['wardrobe-desk-grey/01.jpg', 'wardrobe-desk-grey/02.jpg', 'wardrobe-desk-grey/03.jpg'],
+      alt: 'Светло-серый шкаф во всю стену с длинными ручками и рабочий стол с полками рядом',
+      note: 'Шкаф во всю стену, внутри полки и ящики, рядом стол с полками.',
+    },
+    {
+      id: 'living-fireplace',
+      title: 'Стена с камином и витринами',
+      category: 'Гостиные',
+      photos: ['living-fireplace/01.jpg', 'living-fireplace/02.jpg'],
+      alt: 'Белая стена в гостиной: электрокамин в нижнем ряду, стеклянные витрины с подсветкой по бокам',
+      note: 'Электрокамин, витрины с подсветкой и закрытые тумбы.',
+    },
+    {
+      id: 'hallway-wood-bench',
+      title: 'Прихожая со скамьёй',
+      category: 'Прихожие',
+      photos: ['hallway-wood-bench/01.jpg'],
+      alt: 'Прихожая: панель под дерево с крючками, мягкая скамья и белый шкаф до потолка',
+    },
+    {
+      id: 'wardrobe-wood',
+      title: 'Встроенный шкаф под орех',
+      category: 'Шкафы',
+      photos: ['wardrobe-wood/01.jpg'],
+      alt: 'Встроенный шкаф от пола до потолка с фасадами под орех',
     },
   ];
-  /* ---- ДЕМО: 10 фото с Unsplash, чтобы посмотреть, как сайт выглядит с хорошими снимками.
-     Это НЕ наши работы, публиковать их как свои нельзя. Перед публикацией удалите
-     этот блок целиком и папку assets/work-examples/demo-unsplash/ (авторы в ИСТОЧНИКИ.txt). ---- */
-  const DEMO = 'demo-unsplash/';
-  const DEMO_WORKS = [
-    { id: 'demo-wardrobe', hero: true, focus: '22% 50%', title: 'Гардеробная с туалетным столиком', category: 'Гардеробные', photos: [DEMO + 'wardrobe-vanity.jpg'], large: DEMO + 'wardrobe-vanity-large.jpg',
-      alt: 'Гардеробная: стеклянные фасады с подсветкой, открытые полки и туалетный столик с круглым зеркалом',
-      note: 'Стеклянные фасады, подсветка полок и столик с зеркалом в одной системе.' },
-    { id: 'demo-kitchen-island', hero: true, title: 'Кухня с островом', category: 'Кухни', photos: [DEMO + 'kitchen-walnut-island.jpg'], large: DEMO + 'kitchen-walnut-island-large.jpg',
-      alt: 'Кухня с деревянными фасадами, высокой колонной и островом со светлой столешницей' },
-    { id: 'demo-tv', title: 'ТВ-зона с колонной из шпона', category: 'Гостиные', photos: [DEMO + 'living-tv-veneer.jpg'],
-      alt: 'Гостиная: подвесная тумба под телевизор и высокая колонна, отделанная шпоном',
-      note: 'Подвесная тумба и колонна до потолка, фасады без ручек.' },
-    { id: 'demo-bath-twin', hero: true, title: 'Две тумбы под раковины', category: 'Мебель для ванной', photos: [DEMO + 'bath-twin-vanities.jpg'], large: DEMO + 'bath-twin-vanities-large.jpg',
-      alt: 'Ванная с двумя деревянными тумбами под раковины и овальными зеркалами' },
-    { id: 'demo-shelves-door', title: 'Стеллаж вокруг дверного проёма', category: 'Гостиные', photos: [DEMO + 'living-builtin-shelves.jpg'],
-      alt: 'Белый встроенный стеллаж с книгами, обрамляющий дверной проём, с закрытыми ящиками внизу' },
-    { id: 'demo-kitchen-walnut', title: 'Кухня из ореха', category: 'Кухни', photos: [DEMO + 'kitchen-walnut.jpg'],
-      alt: 'Небольшая кухня с ореховыми фасадами и открытыми полками над мойкой' },
-    { id: 'demo-kitchen-white', hero: true, title: 'Белая кухня с мраморным островом', category: 'Кухни', photos: [DEMO + 'kitchen-white-marble.jpg'], large: DEMO + 'kitchen-white-marble-large.jpg',
-      alt: 'Белая кухня с филёнчатыми фасадами, шестигранной плиткой и мраморным островом' },
-    { id: 'demo-bath-long', title: 'Ванная с длинной тумбой', category: 'Мебель для ванной', photos: [DEMO + 'bath-vanity-dark.jpg'],
-      alt: 'Ванная с длинной тёмной тумбой под две раковины и большим зеркалом в деревянной раме' },
-    { id: 'demo-shelves-wall', hero: true, title: 'Стеллаж во всю стену', category: 'Гостиные', photos: [DEMO + 'living-wall-shelves.jpg'], large: DEMO + 'living-wall-shelves-large.jpg',
-      alt: 'Гостиная со стеллажом во всю стену и бирюзовыми дверцами в нижнем ряду' },
-    { id: 'demo-bedroom', title: 'Спальня с мягким изголовьем', category: 'Спальни', photos: [DEMO + 'bedroom-headboard.jpg'],
-      alt: 'Спальня с высоким мягким изголовьем и тёмной прикроватной тумбой' },
-  ];
-  WORKS.unshift(...DEMO_WORKS);
-  /* ---- конец ДЕМО ---- */
 
   const PHOTO_DIR = 'assets/work-examples/';
   const FIRST_BATCH = 6;     // сколько работ видно сразу
@@ -221,13 +311,31 @@
     new IntersectionObserver(([e]) => nav.classList.toggle('is-scrolled', !e.isIntersecting)).observe(sentinel);
   }
 
-  /* ---------- кнопка звонка: скрыта в hero и у подвала ---------- */
+  /* ---------- кнопка звонка: скрыта в hero и у подвала; по нажатию раскрывает выбор, кому позвонить ---------- */
   (() => {
-    const fab = $('.fab');
+    const fab = $('#fab');
     if (!fab) return;
+    const btn = $('.fab', fab);
+    const scrim = $('#fab-scrim');
+    const setOpen = (open) => {
+      fab.classList.toggle('is-open', open);
+      if (scrim) scrim.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', String(open));
+      btn.setAttribute('aria-label', open ? 'Закрыть выбор' : 'Позвонить: выбрать, кому');
+    };
+    btn.addEventListener('click', () => setOpen(!fab.classList.contains('is-open')));
+    if (scrim) scrim.addEventListener('click', () => setOpen(false));
+    $$('a.fab__item', fab).forEach((a) => a.addEventListener('click', () => setOpen(false)));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && fab.classList.contains('is-open')) { setOpen(false); btn.focus(); }
+    });
     if (!hasIO) { fab.classList.add('is-visible'); return; }
     const state = { hero: true, footer: false };
-    const update = () => fab.classList.toggle('is-visible', !state.hero && !state.footer);
+    const update = () => {
+      const show = !state.hero && !state.footer;
+      fab.classList.toggle('is-visible', show);
+      if (!show) setOpen(false);
+    };
     const watch = (el, key) => el && new IntersectionObserver(([e]) => { state[key] = e.isIntersecting; update(); }).observe(el);
     watch($('#hero'), 'hero');
     watch($('.footer'), 'footer');
@@ -640,16 +748,30 @@
       img.alt = w.alt || w.title;
       img.decoding = 'async';
       // только полное фото (превью 900 px на весь экран мылятся); большая версия для больших экранов
-      img.dataset.src = photoUrl(w.photos[0]);
+      img.dataset.src = photoUrl(w.heroPhoto || w.photos[0]);
       if (w.large) img.dataset.srcset = `${photoUrl(w.photos[0])} 1800w, ${photoUrl(w.large)} 2800w`;
-      if (w.focus) img.style.objectPosition = w.focus;
-      fig.appendChild(img);
+      // кадрирование: на компьютере и на телефоне своя точка фокуса (CSS берёт --fx / --fxm)
+      if (w.focus) img.style.setProperty('--fx', w.focus);
+      if (w.focusMobile) img.style.setProperty('--fxm', w.focusMobile);
+      if (w.heroMobile) {
+        // на телефоне кадр вертикальный: отдельное фото, чтобы мебель не обрезалась до узкой полосы
+        const pic = document.createElement('picture');
+        const src = document.createElement('source');
+        src.media = '(max-width: 860px)';
+        src.dataset.srcset = photoUrl(w.heroMobile);
+        pic.append(src, img);
+        fig.appendChild(pic);
+      } else {
+        fig.appendChild(img);
+      }
       return fig;
     });
     if (first && !slides.includes(first)) first.remove();
     slides.forEach((sl) => { if (!sl.isConnected) slidesEl.appendChild(sl); });
     const load = (i) => {
       const img = $('img', slides[i]);
+      const src = $('source', slides[i]);
+      if (src && src.dataset.srcset && !src.srcset) src.srcset = src.dataset.srcset;
       if (img.dataset.src && !img.getAttribute('src')) {
         if (img.dataset.srcset) { img.sizes = HERO_SIZES; img.srcset = img.dataset.srcset; }
         img.src = img.dataset.src;
