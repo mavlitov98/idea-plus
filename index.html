@@ -35,6 +35,8 @@
   <script>
     document.documentElement.classList.add('js');
     try { var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+    // логотип в шапке «включается» при каждой загрузке страницы: колба рисуется, лампа загорается и гаснет
+    try { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('logo-intro'); } catch (e) {}
   </script>
 </head>
 <body>
@@ -78,7 +80,25 @@
 <header class="nav" id="nav">
   <div class="nav__bar">
     <a class="brand" href="#top" aria-label="Идея Плюс, на главную">
-      <span class="brand__knob"><svg aria-hidden="true"><use href="#mark"/></svg></span>
+      <span class="brand__knob brand__knob--lamp">
+        <span class="lamp__halo" aria-hidden="true"></span>
+        <svg class="lamp" viewBox="5.75 5.5 88.5 88.5" aria-hidden="true">
+          <defs>
+            <radialGradient id="lamp-glow" cx="50%" cy="45%" r="50%">
+              <stop offset="0" stop-color="#FFF6E6"/>
+              <stop offset=".35" stop-color="#FFE2B0" stop-opacity=".95"/>
+              <stop offset=".7" stop-color="#FFD9A0" stop-opacity=".4"/>
+              <stop offset="1" stop-color="#FFD9A0" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle class="lamp__glow" cx="50" cy="35" r="23" fill="url(#lamp-glow)"/>
+          <path class="lamp__glass" pathLength="1" d="M36,61.5C36,59.659 36.237,58.324 34.513,57.117A27,27 0 1 1 65.487,57.117C63.763,58.324 64,59.659 64,61.5"/>
+          <path class="lamp__part lamp__d1" d="M34.7,66H65.3A1.2,1.2 0 0 1 66.5,67.2V70.8A1.2,1.2 0 0 1 65.3,72H34.7A1.2,1.2 0 0 1 33.5,70.8V67.2A1.2,1.2 0 0 1 34.7,66ZM46.9,68.1H53.1A.9,.9 0 0 1 53.1,69.9H46.9A.9,.9 0 0 1 46.9,68.1Z"/>
+          <path class="lamp__part lamp__d2" d="M34.7,74H65.3A1.2,1.2 0 0 1 66.5,75.2V78.8A1.2,1.2 0 0 1 65.3,80H34.7A1.2,1.2 0 0 1 33.5,78.8V75.2A1.2,1.2 0 0 1 34.7,74ZM46.9,76.1H53.1A.9,.9 0 0 1 53.1,77.9H46.9A.9,.9 0 0 1 46.9,76.1Z"/>
+          <path class="lamp__part lamp__d3" d="M34.7,82H65.3A1.2,1.2 0 0 1 66.5,83.2V86.8A1.2,1.2 0 0 1 65.3,88H34.7A1.2,1.2 0 0 1 33.5,86.8V83.2A1.2,1.2 0 0 1 34.7,82ZM46.9,84.1H53.1A.9,.9 0 0 1 53.1,85.9H46.9A.9,.9 0 0 1 46.9,84.1Z"/>
+          <path class="lamp__part lamp__legs" d="M35.6,87.5L40,87.5 39.1,94 36.5,94ZM60,87.5L64.4,87.5 63.5,94 60.9,94Z"/>
+        </svg>
+      </span>
       <span class="brand__word">Идея Плюс</span>
     </a>
     <nav class="nav__links" aria-label="Основная навигация">
