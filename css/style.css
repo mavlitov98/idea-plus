@@ -1047,12 +1047,17 @@ html:not(.js) .steps::after { transform: scaleX(1); }
     padding: calc(var(--nav-top) + var(--nav-h) + 24px) 18px 18px;
   }
   .hero__content { flex: none; }
-  .hero__title { font-size: clamp(2.4rem, 10.4vw, 3rem); }
-  .hero__lede { margin-top: 12px; font-size: 1rem; }
+  .hero__title { font-size: clamp(2.1rem, 9.2vw, 2.6rem); }
+  .hero__lede { margin-top: 10px; font-size: 0.94rem; line-height: 1.5; }
   .hero__actions { margin-top: 22px; flex-wrap: nowrap; }
   .hero__actions .btn { height: 52px; padding: 0 20px; }
   .hero__actions .btn--primary { flex: 1 1 auto; }
-  .hero__bar { flex: none; margin: 0; padding: 10px 10px 6px 16px; }
+  /* плашка слайдов в одну строку: название работы, счётчик, пауза; категория скрыта */
+  .hero__bar { flex: none; margin: 0; padding: 6px 6px 2px 16px; gap: 0 10px; }
+  .hero__caption-cat { display: none; }
+  .hero__caption-title { font-size: 0.92rem; }
+  .hero__pause { width: 36px; height: 36px; }
+  .hero__seg { height: 14px; }
   .hero__slide.is-current img { animation: none; }
   /* фото сверху в пропорции 3:4: вертикальный снимок виден целиком, а не узкой полосой.
      Ниже кадр плавно уходит в тёмный фон, на нём заголовок и кнопки */
@@ -1073,25 +1078,33 @@ html:not(.js) .steps::after { transform: scaleX(1); }
     border-color: var(--line-strong);
     -webkit-backdrop-filter: none; backdrop-filter: none;
   }
-  /* фото в потоке сверху: занимает место над текстом, но не выше 3:4, поэтому вертикальный кадр
-     виден целиком, а на низких экранах фото просто ниже и никогда не уходит под заголовок.
+  /* фото в потоке сверху: занимает всё место над текстом, но не выше 9:16 (пропорция кадра телефона),
+     поэтому вертикальный кадр виден почти целиком, а на низких экранах фото просто ниже и никогда не уходит под заголовок.
      Шапка плавает поверх фото. Низ кадра плавно переходит в панель */
   .hero__stage { padding: 0 18px 18px; justify-content: flex-start; }
   .hero__slides {
     position: relative; inset: auto; z-index: 0;
-    flex: 1 1 auto; min-height: 240px; max-height: calc((100vw - 12px) * 4 / 3);
+    flex: 1 1 auto; min-height: 240px; max-height: calc((100vw - 12px) * 16 / 9);
     margin: 0 -18px;
   }
+  /* переход фото в панель: плавный, по кривой (много точек), чтобы не было заметной полосы.
+     Заголовок заходит на фото на 40px и лежит на почти сплошной части перехода */
   .hero__slides::after {
-    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 42%; z-index: 2; pointer-events: none;
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 180px; z-index: 2; pointer-events: none;
     background: linear-gradient(to top,
       var(--hero-panel) 0%,
-      color-mix(in srgb, var(--hero-panel) 80%, transparent) 28%,
-      color-mix(in srgb, var(--hero-panel) 30%, transparent) 62%,
+      color-mix(in srgb, var(--hero-panel) 96%, transparent) 8%,
+      color-mix(in srgb, var(--hero-panel) 88%, transparent) 17%,
+      color-mix(in srgb, var(--hero-panel) 75%, transparent) 27%,
+      color-mix(in srgb, var(--hero-panel) 59%, transparent) 38%,
+      color-mix(in srgb, var(--hero-panel) 42%, transparent) 50%,
+      color-mix(in srgb, var(--hero-panel) 27%, transparent) 62%,
+      color-mix(in srgb, var(--hero-panel) 14%, transparent) 75%,
+      color-mix(in srgb, var(--hero-panel) 5%, transparent) 88%,
       transparent 100%);
   }
   .hero__shade { display: none; }
-  .hero__content { position: relative; z-index: 1; margin-top: -64px; }
+  .hero__content { position: relative; z-index: 1; margin-top: -40px; }
 
   .works__grid { grid-template-columns: minmax(0, 1fr); }
   .work--big, .work--small, .work--big.is-flip, .work--small.is-flip, .work--wide, .work--half { grid-column: 1 / -1; grid-row: auto; }
@@ -1104,14 +1117,9 @@ html:not(.js) .steps::after { transform: scaleX(1); }
     overflow: visible; border-radius: 0; background: none;
   }
   .work__frame { grid-row: 1; border-radius: var(--r-panel); background: var(--photo-bg); }
-  /* низ фото плавно уходит в фон страницы: стекло подписи лежит на этом переходе,
-     и под ним не остаётся резкой границы края снимка */
-  .work__frame::after {
-    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 64px; pointer-events: none;
-    background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 0%, transparent), color-mix(in srgb, var(--bg) 70%, transparent) 55%, var(--bg));
-  }
-  .work::after { grid-row: 2 / 5; margin: -26px 8px 0; }
-  .work__cap { margin-top: -26px; }
+  /* как карточки «Услуг»: стекло заходит на фото на 56px, край снимка под ним размывается */
+  .work::after { grid-row: 2 / 5; margin: -56px 10px 0; }
+  .work__cap { margin-top: -56px; padding-top: 18px; }
   .work__cap, .work__note { padding-inline: 22px; }
   .work__cap { flex-direction: column; gap: 0; }
   .work .work__note { display: block; -webkit-line-clamp: unset; overflow: visible; }
@@ -1204,7 +1212,7 @@ html:not(.js) .steps::after { transform: scaleX(1); }
 
 @media (max-width: 860px) and (max-height: 760px) {
   .hero__stage { gap: 12px; }
-  .hero__content { margin-top: -36px; }   /* фото здесь ниже: заголовок меньше заходит на его край */
+  .hero__content { margin-top: -28px; }   /* фото здесь ниже: заголовок меньше заходит на его край */
   .hero__title { font-size: clamp(2rem, 9vw, 2.4rem); }
   .hero__lede { margin-top: 8px; font-size: 0.95rem; line-height: 1.5; }
   .hero__actions { margin-top: 16px; }

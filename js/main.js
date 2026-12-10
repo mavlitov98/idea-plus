@@ -17,19 +17,56 @@
        3. Добавьте объект в массив ниже. Новые работы ставьте наверх:
           первые 6 видны сразу, остальные открываются кнопкой «Показать ещё».
 
-     hero: true = работа попадает в слайдшоу на первом экране (лучше 4-6 штук,
-     горизонтальные фото хорошего качества; без пометок берутся первые 5).
+     hero: true = работа попадает в слайдшоу на первом экране; hero: 'mobile' = только на телефоне
+     (для вертикальных фото, которые в горизонтальной рамке компьютера обрезаются до куска стены),
+     hero: 'desktop' = только на компьютере. Лучше 4-6 слайдов на каждом экране;
+     без пометок берутся первые 5 работ.
      large: большая версия первого фото (~2800 px по ширине) для слайдшоу на больших и Retina-экранах,
      называйте её <имя>-large.jpg; основное фото при этом должно быть ~1800 px.
      heroPhoto: какое фото работы показать в слайдшоу на компьютере (по умолчанию первое),
      лучше горизонтальное; heroMobile: отдельное фото для телефона, лучше вертикальное.
      Мебель должна быть в верхней половине кадра: нижнюю занимают заголовок и кнопки.
+     cover: какую часть первого фото показывать на обложке карточки в галерее (CSS object-position),
+     нужно для вертикальных фото: карточка на телефоне 4:3, и без этого видна только середина кадра.
      focus / focusMobile: какую часть фото держать в кадре, когда он обрезается,
      в формате CSS object-position, например '20% 50%' = ближе к левому краю.
      Поля: title и category обязательны; alt = описание фото для незрячих и поиска;
      note = необязательная подпись под названием.
      Категории фильтров собираются из поля category сами, пишите их одинаково. ---- */
   const WORKS = [
+    {
+      id: 'bedroom-vanity',
+      focusMobile: '50% 80%',
+      cover: '50% 80%',
+      hero: 'mobile',
+      title: 'Туалетный столик с подсветкой',
+      category: 'Спальни',
+      photos: ['bedroom-vanity/01.jpg'],
+      alt: 'Спальня: белый подвесной туалетный столик с ящиками между зеркальными панелями со светодиодной подсветкой',
+      note: 'Подвесной столик с ящиками между зеркальными панелями с подсветкой.',
+    },
+    {
+      id: 'hallway-mirrors',
+      focusMobile: '50% 58%',
+      cover: '50% 56%',
+      hero: 'mobile',
+      title: 'Прихожая с зеркальными панелями',
+      category: 'Прихожие',
+      photos: ['hallway-mirrors/01.jpg'],
+      alt: 'Прихожая: зеркальные панели от пола до потолка между колоннами под орех со светодиодной подсветкой и подвесная консоль',
+      note: 'Зеркала между колоннами под орех, светодиодная подсветка и подвесная консоль.',
+    },
+    {
+      id: 'bath-walnut',
+      focusMobile: '50% 66%',
+      cover: '50% 70%',
+      hero: 'mobile',
+      title: 'Санузел со шкафом под орех',
+      category: 'Мебель для ванной',
+      photos: ['bath-walnut/01.jpg'],
+      alt: 'Санузел: шкаф под орех от пола до потолка над инсталляцией и столешница под дерево с накладной раковиной',
+      note: 'Шкаф до потолка над инсталляцией и столешница под раковину в одном цвете.',
+    },
     {
       id: 'kitchen-greige',
       hero: true,
@@ -59,7 +96,7 @@
     },
     {
       id: 'kids-attic-house',
-      hero: true,
+      hero: 'desktop',
       focusMobile: '30% 50%',
       title: 'Мансардная детская с нишей-домиком',
       category: 'Детские',
@@ -95,7 +132,7 @@
     },
     {
       id: 'room-two-desks',
-      hero: true,
+      hero: 'desktop',
       heroMobile: 'room-two-desks/04.jpg',
       title: 'Шкафы, стеллажи и два рабочих места',
       category: 'Шкафы',
@@ -526,7 +563,7 @@
     card.hidden = true;
     card.innerHTML = `
       <button class="work__frame" type="button" aria-label="Открыть фото: ${escapeHtml(w.title)}">
-        <img src="${thumbUrl(w.photos[0])}" alt="${escapeHtml(w.alt || w.title)}" loading="lazy" decoding="async">
+        <img src="${thumbUrl(w.photos[0])}" alt="${escapeHtml(w.alt || w.title)}" loading="lazy" decoding="async"${w.cover ? ` style="object-position: ${escapeHtml(w.cover)}"` : ''}>
       </button>
       <div class="work__cap">
         <h3 class="work__title">${escapeHtml(w.title)}</h3>
@@ -821,7 +858,11 @@
     const SLIDE_MS = 5000;
     // ширина фото на экране: на телефоне квадрат (фото 4:3 шире блока), на десктопе во всю ширину
     const HERO_SIZES = '(max-width: 860px) 70vw, 100vw';
-    const list = WORKS.some((w) => w.hero) ? WORKS.filter((w) => w.hero) : WORKS.slice(0, 5);
+    // hero: 'mobile' = работа в слайдах только на телефоне: вертикальный кадр на весь экран там идеален,
+    // а в горизонтальную рамку компьютера попадал бы только кусок стены
+    const onPhone = window.matchMedia('(max-width: 860px)').matches;
+    const inHero = (w) => w.hero === true || (w.hero === 'mobile' && onPhone) || (w.hero === 'desktop' && !onPhone);
+    const list = WORKS.some(inHero) ? WORKS.filter(inHero) : WORKS.slice(0, 5);
     if (list.length < 2) return;
 
     const bar = $('.hero__bar', hero);
@@ -835,7 +876,13 @@
     // слайды: первый уже есть в HTML (если совпадает), остальные создаём, фото грузим по мере надобности
     const first = $('.hero__slide', slidesEl);
     const slides = list.map((w, i) => {
-      if (i === 0 && first && first.dataset.id === w.id) return first;
+      // первый слайд уже лежит в HTML: на телефоне там свой кадр (data-id-mobile, <picture>)
+      const firstId = first && ((onPhone && first.dataset.idMobile) || first.dataset.id);
+      if (i === 0 && first && firstId === w.id) {
+        first.dataset.id = w.id;
+        $('img', first).alt = w.alt || w.title;
+        return first;
+      }
       const fig = document.createElement('figure');
       fig.className = 'hero__slide';
       fig.dataset.id = w.id;

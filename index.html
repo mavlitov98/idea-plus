@@ -36,8 +36,9 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <!-- первый слайд hero грузим заранее -->
-  <link rel="preload" as="image" fetchpriority="high" href="assets/work-examples/kitchen-greige/01.jpg">
-  <link rel="stylesheet" href="css/style.css?v=355cf2df">
+  <link rel="preload" as="image" fetchpriority="high" href="assets/work-examples/bedroom-vanity/01.jpg" media="(max-width: 860px)">
+  <link rel="preload" as="image" fetchpriority="high" href="assets/work-examples/kitchen-greige/01.jpg" media="(min-width: 861px)">
+  <link rel="stylesheet" href="css/style.css?v=d13cf396">
   <!-- тема: выбор пользователя (светлая/тёмная) ставим до отрисовки, чтобы не мигало; без выбора работает системная -->
   <script>
     document.documentElement.classList.add('js');
@@ -153,16 +154,20 @@
   <section class="hero" id="hero" aria-roledescription="карусель" aria-label="Наши работы">
     <div class="hero__stage" id="hero-stage">
       <div class="hero__slides" id="hero-slides">
-        <figure class="hero__slide is-current" data-id="kitchen-greige">
-          <img src="assets/work-examples/kitchen-greige/01.jpg"
-               width="1280" height="1707" fetchpriority="high" decoding="async" style="--fx: 62% 50%"
-               alt="Светлая кухня без ручек: фасады цвета грейж, фартук под мрамор, встроенная техника и чёрный холодильник, рядом обеденная зона">
+        <!-- первый слайд: на телефоне туалетный столик (вертикальный кадр), на компьютере кухня-гостиная -->
+        <figure class="hero__slide is-current" data-id="kitchen-greige" data-id-mobile="bedroom-vanity">
+          <picture>
+            <source media="(max-width: 860px)" srcset="assets/work-examples/bedroom-vanity/01.jpg">
+            <img src="assets/work-examples/kitchen-greige/01.jpg"
+                 width="1280" height="1707" fetchpriority="high" decoding="async" style="--fx: 62% 50%; --fxm: 50% 80%"
+                 alt="Светлая кухня без ручек: фасады цвета грейж, фартук под мрамор, встроенная техника и чёрный холодильник, рядом обеденная зона">
+          </picture>
         </figure>
       </div>
       <div class="hero__shade" aria-hidden="true"></div>
 
       <div class="hero__content">
-        <h1 class="hero__title"><span class="line" style="--i:0"><span>Мебель по&nbsp;размерам</span></span> <span class="line" style="--i:1"><span>вашего&nbsp;дома</span></span></h1>
+        <h1 class="hero__title"><span class="line" style="--i:0"><span>Мебель точно</span></span> <span class="line" style="--i:1"><span>под&nbsp;ваш&nbsp;дом</span></span></h1>
         <p class="hero__lede intro" style="--i:3">Кухни, гардеробные и мебель на заказ. Проектируем, производим и устанавливаем сами, в Ставрополе и по краю.</p>
         <div class="hero__actions intro" style="--i:4">
           <a class="btn btn--primary" href="#contacts">Обсудить проект</a>
@@ -438,6 +443,6 @@
   </div>
 </div>
 
-<script src="js/main.js?v=ed951434" defer></script>
+<script src="js/main.js?v=81ae7a93" defer></script>
 </body>
 </html>
