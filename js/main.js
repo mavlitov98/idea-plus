@@ -311,6 +311,55 @@
     new IntersectionObserver(([e]) => nav.classList.toggle('is-scrolled', !e.isIntersecting)).observe(sentinel);
   }
 
+  /* ---------- масштаб: щипок разрешён только в просмотре фото ----------
+     Android и Chrome слушаются touch-action из CSS. Safari на iPhone игнорирует запрет масштаба
+     в meta viewport, поэтому жест щипка гасим здесь, если он начался не в открытом просмотре фото. */
+  const inLightbox = (t) => !!(t && t.closest && t.closest('.lightbox.is-open'));
+  ['gesturestart', 'gesturechange'].forEach((type) => {
+    document.addEventListener(type, (e) => { if (!inLightbox(e.target)) e.preventDefault(); }, { passive: false });
+  });
+  // после закрытия просмотра возвращаем страницу к обычному масштабу: иначе она осталась бы
+  // увеличенной, а уменьшить её щипком уже нельзя. Временный maximum-scale сбрасывает зум
+  const viewportMeta = $('meta[name="viewport"]');
+  function resetZoom() {
+    if (!viewportMeta || !window.visualViewport || window.visualViewport.scale <= 1.01) return;
+    const base = viewportMeta.getAttribute('content');
+    viewportMeta.setAttribute('content', base + ', maximum-scale=1');
+    setTimeout(() => viewportMeta.setAttribute('content', base), 400);
+  }
+
+  /* ---------- FAQ: плавное раскрытие и скрытие ответа во всех браузерах ---------- */
+  $$('.qa').forEach((qa) => {
+    const summary = $('summary', qa);
+    const body = $('p', qa);
+    if (!summary || !body) return;
+    let anim = null;
+    summary.addEventListener('click', (e) => {
+      if (reduceMotion) return;
+      e.preventDefault();
+      const closing = qa.open && !qa.classList.contains('is-closing');
+      // текущая высота: если ответ ещё в движении, продолжаем с того места, где он сейчас
+      const current = qa.open ? body.getBoundingClientRect().height : 0;
+      if (anim) { anim.cancel(); anim = null; }
+      qa.open = true;
+      const pad = getComputedStyle(body).paddingBottom;
+      const full = body.scrollHeight;
+      qa.classList.toggle('is-closing', closing);
+      body.style.overflow = 'hidden';
+      anim = body.animate(
+        closing
+          ? [{ height: current + 'px', paddingBottom: pad, opacity: 1 }, { height: '0px', paddingBottom: '0px', opacity: 0 }]
+          : [{ height: current + 'px', paddingBottom: current ? pad : '0px', opacity: current ? 1 : 0 }, { height: full + 'px', paddingBottom: pad, opacity: 1 }],
+        { duration: closing ? 300 : 420, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+      );
+      anim.onfinish = () => {
+        anim = null;
+        body.style.overflow = '';
+        if (closing) { qa.open = false; qa.classList.remove('is-closing'); }
+      };
+    });
+  });
+
   /* ---------- кнопка звонка: скрыта в hero и у подвала; по нажатию раскрывает выбор, кому позвонить ---------- */
   (() => {
     const fab = $('#fab');
@@ -331,10 +380,26 @@
     });
     if (!hasIO) { fab.classList.add('is-visible'); return; }
     const state = { hero: true, footer: false };
+    const HIDDEN = { opacity: 0, transform: 'translateY(12px) scale(0.92)' };
+    const SHOWN = { opacity: 1, transform: 'none' };
+    let shown = false;
+    let fabAnim = null;
     const update = () => {
       const show = !state.hero && !state.footer;
-      fab.classList.toggle('is-visible', show);
       if (!show) setOpen(false);
+      if (show === shown) return;
+      shown = show;
+      // анимация от текущего положения: быстрый вход-выход из зоны не даёт рывка
+      const from = fabAnim ? getComputedStyle(fab) : null;
+      const start = from ? { opacity: from.opacity, transform: from.transform === 'none' ? 'none' : from.transform } : (show ? HIDDEN : SHOWN);
+      if (fabAnim) fabAnim.cancel();
+      fab.classList.toggle('is-visible', show);
+      if (reduceMotion) { fabAnim = null; return; }
+      fabAnim = fab.animate([start, show ? SHOWN : HIDDEN], {
+        duration: show ? 340 : 220,
+        easing: show ? 'cubic-bezier(0.16, 1, 0.3, 1)' : 'cubic-bezier(0.4, 0, 1, 1)',
+      });
+      fabAnim.onfinish = () => { fabAnim = null; };
     };
     const watch = (el, key) => el && new IntersectionObserver(([e]) => { state[key] = e.isIntersecting; update(); }).observe(el);
     watch($('#hero'), 'hero');
@@ -418,9 +483,6 @@
     ));
   }
 
-  // смена раскладки с плавным переездом карточек (View Transitions), если браузер умеет
-  const canMorph = !!document.startViewTransition && !reduceMotion;
-  const morph = (fn) => (canMorph ? document.startViewTransition(fn) : fn());
 
   /* ========================================================
      ГАЛЕРЕЯ: группы «большая + две поменьше», стороны чередуются;
@@ -462,7 +524,6 @@
     const card = document.createElement('article');
     card.className = 'work';
     card.hidden = true;
-    card.style.viewTransitionName = 'work-' + w.id;
     card.innerHTML = `
       <button class="work__frame" type="button" aria-label="Открыть фото: ${escapeHtml(w.title)}">
         <img src="${thumbUrl(w.photos[0])}" alt="${escapeHtml(w.alt || w.title)}" loading="lazy" decoding="async">
@@ -483,6 +544,31 @@
     cardsById.set(w.id, card);
   });
 
+  // перестроение без View Transitions (они блокируют нажатия на время анимации):
+  // карточки, которые остаются, переезжают со старого места (FLIP), новые поднимаются по очереди
+  // (класс is-new из renderWorks). Повторное нажатие посреди анимации продолжает движение
+  // с текущего положения: замер берётся до отмены предыдущих анимаций
+  const flips = new Map();
+  function relayout(update) {
+    if (reduceMotion) { update(); return; }
+    const before = new Map();
+    cardsById.forEach((card, id) => { if (!card.hidden) before.set(id, card.getBoundingClientRect()); });
+    flips.forEach((a) => a.cancel());
+    flips.clear();
+    update();
+    cardsById.forEach((card, id) => {
+      const a = before.get(id);
+      if (card.hidden || !a) return;
+      const b = card.getBoundingClientRect();
+      const dx = a.left - b.left, dy = a.top - b.top;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+      flips.set(id, card.animate(
+        [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }],
+        { duration: 560, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+      ));
+    });
+  }
+
   const filtered = () => (activeCategory === 'Все' ? WORKS : WORKS.filter((w) => w.category === activeCategory));
 
   if (WORKS.length >= FILTERS_FROM) {
@@ -497,12 +583,10 @@
       chip.innerHTML = `${escapeHtml(cat)}<span class="pill__count">${n}</span>`;
       chip.addEventListener('click', () => {
         if (cat === activeCategory) return;
-        morph(() => {
-          activeCategory = cat;
-          shownCount = FIRST_BATCH;
-          $$('.pill', filtersEl).forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.category === cat)));
-          renderWorks();
-        });
+        activeCategory = cat;
+        shownCount = FIRST_BATCH;
+        $$('.pill', filtersEl).forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.category === cat)));
+        relayout(() => renderWorks(true));
       });
       filtersEl.appendChild(chip);
     });
@@ -513,7 +597,7 @@
     moreBtn.addEventListener('click', () => {
       const from = shownCount;
       shownCount += BATCH;
-      renderWorks(from);
+      relayout(() => renderWorks(true));
       // фокус на первую новую работу, чтобы с клавиатуры не возвращаться к началу
       const first = filtered()[from];
       if (first) $('.work__frame', cardsById.get(first.id)).focus({ preventScroll: true });
@@ -522,14 +606,18 @@
 
   // раскладка по показанным работам: полные тройки = большая + две малые,
   // хвост из одной работы = во всю ширину, из двух = пополам.
-  // newFrom: индекс, с которого работы только что добавлены (для анимации появления)
-  function renderWorks(newFrom = -1) {
+  // animate: работы, которых раньше не было на экране, поднимаются по очереди
+  // (после фильтра и «Показать ещё»; при первой отрисовке не анимируем)
+  function renderWorks(animate = false) {
+    const added = [];
     const list = filtered();
     const shown = list.slice(0, shownCount);
     const fullGroups = Math.floor(shown.length / 3);
     const tail = shown.length - fullGroups * 3;
 
+    const wasVisible = new Set(WORKS.filter((w) => !cardsById.get(w.id).hidden).map((w) => w.id));
     WORKS.forEach((w) => { cardsById.get(w.id).hidden = !shown.includes(w); });
+    let newIndex = 0;
     shown.forEach((w, i) => {
       const card = cardsById.get(w.id);
       const group = Math.floor(i / 3);
@@ -540,10 +628,15 @@
       } else {
         card.classList.add(tail === 1 ? 'work--wide' : 'work--half');
       }
-      if (newFrom > -1 && i >= newFrom && !reduceMotion) {
-        card.style.setProperty('--d', (i - newFrom) * 70 + 'ms');
-        void card.offsetWidth;
-        card.classList.add('is-new');
+      if (!wasVisible.has(w.id)) {
+        added.push(w.id);
+        // карточка появляется вместе с фото: не ждём, пока наблюдатель проявит снимок
+        if (wasVisible.size) card.classList.add('is-shown');
+        if (animate && !reduceMotion) {
+          card.style.setProperty('--d', newIndex++ * 70 + 'ms');
+          void card.offsetWidth;
+          card.classList.add('is-new');
+        }
       }
       if (!card.dataset.watched) {
         card.dataset.watched = '1';
@@ -560,6 +653,7 @@
         moreNote.textContent = `Показано ${shown.length} из ${list.length}`;
       }
     }
+    return added;
   }
   renderWorks();
 
@@ -655,6 +749,7 @@
       if (!el.classList.contains('is-open')) return;
       document.removeEventListener('keydown', onKey);
       el.classList.remove('is-open');
+      resetZoom();
       setTimeout(finishClose, reduceMotion ? 0 : 280);
     }
 
