@@ -270,6 +270,25 @@
     window.matchMedia('(min-width: 961px)').addEventListener('change', (m) => { if (m.matches && isOpen()) close(false); });
   })();
 
+  /* ---------- ссылки на контакты ведут к карточке, а не к фото ----------
+     На телефоне фото стоит над карточкой, и переход к началу раздела показывал только его.
+     Считаем позицию по offsetTop: он не зависит от сдвига анимации появления. */
+  (() => {
+    const card = $('.contacts__glass');
+    if (!card) return;
+    const phone = window.matchMedia('(max-width: 860px)');
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest && e.target.closest('a[href="#contacts"]');
+      if (!a || !phone.matches || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
+      e.preventDefault();
+      let y = 0;
+      for (let el = card; el; el = el.offsetParent) y += el.offsetTop;
+      const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      window.scrollTo({ top: Math.max(0, y - pad), behavior: reduceMotion ? 'auto' : 'smooth' });
+      history.replaceState(null, '', '#contacts');
+    });
+  })();
+
   /* ---------- тема: системная (по умолчанию), светлая или тёмная ----------
      Выбор хранится в localStorage; до загрузки скрипта его применяет код в <head>.
      «Системная» = атрибута data-theme нет, CSS берёт тему из prefers-color-scheme. */
