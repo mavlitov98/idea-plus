@@ -316,16 +316,6 @@
       if (theme === current()) return;
       const visible = looks(theme) !== looks(current());
       if (!visible || !document.startViewTransition || reduceMotion) { apply(theme, true); return; }
-      // при открытом меню круг не запускаем: Safari на время View Transition теряет размытие
-      // стекла, и меню становится прозрачным. Меню закрывает страницу, поэтому достаточно
-      // плавно перелить цвета самого меню и шапки
-      if (document.body.classList.contains('menu-open')) {
-        clearTimeout(switchTo.fadeT);
-        root.classList.add('theme-fade');
-        apply(theme, true);
-        switchTo.fadeT = setTimeout(() => root.classList.remove('theme-fade'), 450);
-        return;
-      }
       const r = from.getBoundingClientRect();
       const x = r.left + r.width / 2, y = r.top + r.height / 2;
       const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
