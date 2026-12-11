@@ -629,6 +629,15 @@ body.menu-open .menu { opacity: 1; visibility: visible; transition: opacity .3s 
 
 /* View Transitions остались только для смены темы (круг раскрытия); галерея перестраивается
    своей анимацией в js (relayout). Слой перехода не перехватывает касания */
+/* смена темы при открытом меню: без View Transition, цвета меню и шапки переливаются */
+html.theme-fade .menu, html.theme-fade .nav__bar,
+html.theme-fade .menu *:not(.theme-switch__thumb), html.theme-fade .nav__bar * {
+  transition: background-color .4s var(--ease), color .4s var(--ease), border-color .4s var(--ease),
+              fill .4s var(--ease), stroke .4s var(--ease), box-shadow .4s var(--ease) !important;
+}
+html.theme-fade .menu {
+  transition: background-color .4s var(--ease), opacity .3s var(--ease), visibility 0s .3s !important;
+}
 ::view-transition { pointer-events: none; }
 ::view-transition-group(*) { animation-duration: .55s; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
 ::view-transition-old(*), ::view-transition-new(*) { height: 100%; object-fit: cover; }
