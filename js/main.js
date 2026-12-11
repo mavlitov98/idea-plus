@@ -435,13 +435,13 @@
       if (e.key === 'Escape' && fab.classList.contains('is-open')) { setOpen(false); btn.focus(); }
     });
     if (!hasIO) { fab.classList.add('is-visible'); return; }
-    const state = { hero: true, footer: false };
+    const state = { hero: true, footer: false, contacts: false };
     const HIDDEN = { opacity: 0, transform: 'translateY(12px) scale(0.92)' };
     const SHOWN = { opacity: 1, transform: 'none' };
     let shown = false;
     let fabAnim = null;
     const update = () => {
-      const show = !state.hero && !state.footer;
+      const show = !state.hero && !state.footer && !state.contacts;
       if (!show) setOpen(false);
       if (show === shown) return;
       shown = show;
@@ -460,6 +460,8 @@
     const watch = (el, key) => el && new IntersectionObserver(([e]) => { state[key] = e.isIntersecting; update(); }).observe(el);
     watch($('#hero'), 'hero');
     watch($('.footer'), 'footer');
+    // в блоке контактов телефоны уже на экране: кнопка звонка там лишняя и перекрывает карточку
+    watch($('.contacts__glass'), 'contacts');
   })();
 
   /* ---------- появление при прокрутке ---------- */
